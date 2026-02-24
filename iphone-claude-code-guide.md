@@ -6,7 +6,7 @@ A practical guide to building and deploying software entirely from an iPhone usi
 
 ## What This Is
 
-Claude Code is Anthropic's agentic coding tool. It reads your repo, writes code, runs commands, and pushes commits. The web version at [claude.ai/code](https://claude.ai/code) runs in any browser — including Safari on iPhone. That means you can build full applications, push to GitHub, and deploy to production without ever opening a laptop.
+Claude Code is Anthropic's agentic coding tool. It reads your repo, writes code, runs commands, and pushes commits. The web version at [claude.ai/code](https://claude.ai/code) runs in any browser — including Safari on iPhone. You can also use the **Claude mobile app for iOS** (available on the [App Store](https://apps.apple.com/app/claude-by-anthropic/id6473753684)) to access Claude Code directly from a native app on your iPhone or iPad. That means you can build full applications, push to GitHub, and deploy to production without ever opening a laptop.
 
 This guide covers the full workflow: account setup, pricing, connecting repos, deploying, and starter prompts to get shipping immediately.
 
@@ -140,6 +140,36 @@ For most people starting out: **GitHub Pages for static, Vercel for everything e
 
 ---
 
+## Generative UI on GitHub Pages
+
+One of the most powerful things you can do from your iPhone is have Claude Code generate rich, interactive UI — and deploy it for free on GitHub Pages. You don't need React, a build step, or a framework. There are lightweight libraries designed exactly for this.
+
+### json-render and Similar Tools
+
+[json-render](https://nicholasgasior.github.io/json-render/) lets you define UI components as JSON and render them as HTML. This is a natural fit for Claude Code workflows because:
+
+- Claude is excellent at generating structured JSON
+- The output is static HTML that works on GitHub Pages with no build step
+- You can iterate on the UI by tweaking the JSON — no need to rewrite templates
+
+**What you'd tell Claude Code:**
+
+> "Create an interactive dashboard using json-render. Define the layout as a JSON structure with cards, tables, and charts. Use vanilla HTML with the json-render library loaded from CDN. Output everything in the root directory with index.html as the entry point. Push to main."
+
+### Other Generative UI Options for Static Hosting
+
+- **json2html** — Convert JSON data into HTML tables and lists. Good for data-heavy pages
+- **Handlebars.js** (precompiled) — Generate HTML from templates and JSON data, outputting static files
+- **Lit HTML** — Lightweight templating that runs client-side with no build step
+- **Alpine.js** — Add interactivity to static HTML with minimal JavaScript, directly in your markup
+- **Vanilla Web Components** — Have Claude Code generate custom elements that render from JSON config files
+
+The pattern is the same in all cases: Claude Code generates structured data (JSON, config objects), a lightweight library renders it in the browser, and GitHub Pages serves it for free. No server, no build pipeline, no framework overhead.
+
+**Why this matters:** You can describe a complex UI in plain English, Claude Code generates the data structure and rendering code, and you see the result live on GitHub Pages within minutes — all from your phone.
+
+---
+
 ## Publishing Markdown Reports on mdx.limo
 
 [mdx.limo](https://mdx.limo) renders MDX files directly from GitHub as clean, readable web pages. This is useful for publishing research, analysis, reports, or documentation without setting up a site.
@@ -248,12 +278,96 @@ Push to main so I can view it on mdx.limo.
 
 ## iPhone-Specific Tips
 
+- **Use the Claude iOS app** — Download the [Claude app from the App Store](https://apps.apple.com/app/claude-by-anthropic/id6473753684). It gives you native access to Claude Code without juggling Safari tabs. The app supports the same Claude Code features as the web version, with a smoother mobile experience
 - **Use landscape mode** when reviewing diffs or reading longer code blocks
-- **Use Safari's tab groups** to keep GitHub, Claude Code, and your deployed site in separate tabs
+- **Use Safari's tab groups** if working in the browser — keep GitHub, Claude Code, and your deployed site in separate tabs
 - **Copy-paste prompts** from your Notes app — write detailed prompts in Notes first, then paste into Claude Code
 - **Bookmark your deploy URL** to your home screen for quick checking
-- **Use GitHub Mobile app** alongside Safari for managing issues, PRs, and notifications
+- **Use GitHub Mobile app** alongside Claude for managing issues, PRs, and notifications
 - **Session management** — Claude Code sessions on the web can be long-running. If you get disconnected, you can resume where you left off
+
+---
+
+## Iterating Through Features: The PR Workflow
+
+The most effective way to build from your iPhone is one feature at a time. Don't try to describe the entire app in one prompt. Instead, use a cycle: **chat, branch, merge, view, repeat.**
+
+### The Cycle
+
+1. **Start a Claude Code session** — Open the Claude iOS app or go to claude.ai/code. Connect your repo
+2. **Ask for one feature** — Be specific. "Add a contact form to the landing page" is better than "make the site better"
+3. **Claude Code works on a branch** — Tell it to create a feature branch and push there: "Create a branch called `add-contact-form`, make the changes, and push"
+4. **Review the PR on GitHub** — Open the GitHub Mobile app or github.com in Safari. You'll see the pull request with a clear diff of what changed
+5. **Merge the PR** — If it looks good, merge it to `main` right from GitHub. One tap
+6. **View the result on GitHub Pages** — Your site rebuilds automatically. Open your `yourusername.github.io/repo-name` bookmark and see the change live
+7. **Start the next feature** — Go back to Claude Code and describe the next thing you want
+
+### Why This Works
+
+Each cycle is small, self-contained, and visible. You're never staring at a giant diff wondering what changed. You're never debugging three features at once. You see exactly one change, confirm it works, and move on.
+
+**Example session — building a product site over a few hours:**
+
+- Chat 1: "Create a landing page with a hero section and navigation. Push to a feature branch."
+  → Merge PR → View on GitHub Pages ✓
+- Chat 2: "Add a pricing section with three tiers. Push to a feature branch."
+  → Merge PR → View on GitHub Pages ✓
+- Chat 3: "Add a contact form that stores submissions in localStorage and shows a thank-you message. Push to a feature branch."
+  → Merge PR → View on GitHub Pages ✓
+- Chat 4: "Add dark mode toggle that respects system preferences. Push to a feature branch."
+  → Merge PR → View on GitHub Pages ✓
+
+Four focused conversations. Four clean PRs. A real product — built and deployed from your phone.
+
+### Tips for Iterating
+
+- **Keep each PR focused on one thing.** It's easier to review, easier to revert if something breaks, and keeps your git history clean
+- **Check GitHub Pages after every merge.** This is your feedback loop. If something looks off, your next prompt to Claude Code is just "the spacing on the pricing section looks wrong, fix it"
+- **Use the GitHub Mobile app for PR reviews.** It's faster than the browser for approving and merging
+- **Don't be afraid to revert.** If a merge breaks something, you can revert the PR on GitHub with one tap and try again
+- **Name your branches descriptively.** `add-pricing-section`, `fix-mobile-nav`, `update-hero-copy` — this helps when you look back at your history
+
+---
+
+## You Don't Need All the Answers
+
+If you're reading this and thinking "I don't know what tech stack to use" or "I'm not sure about the right architecture" or "I don't even know where to start" — that's fine. Seriously.
+
+**You do not need to have the full picture to make real progress.**
+
+Here's what actually matters: you need one clear next step. That's it. Not a roadmap. Not a system design. Not a database schema. Just one thing you want to exist that doesn't exist yet.
+
+### Start Before You're Ready
+
+The biggest mistake people make isn't choosing the wrong framework — it's waiting to choose the "right" one. Start with what Claude Code suggests. If you tell it to build a landing page and don't specify a tech stack, it'll pick vanilla HTML/CSS/JS. That's fine. You have a deployed page. Now you can iterate.
+
+If you later decide you need React, you can tell Claude Code to migrate it. If you realize you need a backend, you can add one. The point is: **you're building, not planning to build.**
+
+### Ask Claude Code When You're Stuck
+
+Claude Code isn't just a code generator — it's a collaborator. You can ask it questions mid-session:
+
+- "What's the simplest way to add a database to this project?"
+- "Should I use localStorage or a backend for this?"
+- "What would you recommend for adding authentication?"
+- "Is this the right approach or is there a simpler way?"
+
+You'll get a direct answer with trade-offs explained, and then you can decide. This is faster than researching for hours on your own.
+
+### Progress Over Perfection
+
+A shipped page with imperfect code is worth infinitely more than a perfect plan that never gets built. You can always:
+
+- Refactor later (ask Claude Code to do it)
+- Swap out libraries (ask Claude Code to migrate)
+- Restructure the project (ask Claude Code to reorganize)
+- Add tests after the fact (ask Claude Code to write them)
+
+The work compounds. Each feature you merge is permanent progress. Each deploy is proof that your thing is real. Don't let uncertainty about the "right way" stop you from building the thing at all.
+
+### The Only Rule
+
+If you can describe what you want in a sentence, Claude Code can build it. Start there.
 
 ---
 
@@ -261,15 +375,16 @@ Push to main so I can view it on mdx.limo.
 
 Here's what the actual day-to-day looks like:
 
-1. **Open Safari** → go to claude.ai/code
+1. **Open the Claude app** (or Safari → claude.ai/code)
 2. **Connect your repo** (or continue an existing session)
 3. **Describe what you want built** in plain English — be specific about tech stack, features, and file structure
 4. **Review the changes** Claude Code makes — read the diffs, approve the commands
-5. **Tell Claude Code to push** to main (or to a feature branch if you want to review first)
-6. **Check your deploy** — GitHub Pages rebuilds automatically, Vercel redeploys automatically
-7. **Iterate** — describe what to change, fix, or add next
+5. **Tell Claude Code to push** to a feature branch
+6. **Merge the PR on GitHub** — use the GitHub Mobile app or browser
+7. **Check your deploy** — GitHub Pages rebuilds automatically, Vercel redeploys automatically
+8. **Iterate** — describe the next feature, fix, or change
 
-That's it. No IDE, no terminal, no laptop. Just your iPhone, a browser, and clear prompts.
+That's it. No IDE, no terminal, no laptop. Just your phone, clear prompts, and the merge button.
 
 ---
 
